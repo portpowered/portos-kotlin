@@ -21,7 +21,7 @@ import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 
 /** This SDK's version; a test keeps it equal to `gradle.properties`. */
-public const val SDK_VERSION: String = "0.1.0"
+public const val SDK_VERSION: String = "0.1.1"
 
 internal fun userAgent(suffix: String?): String =
     "portos-kotlin/$SDK_VERSION contract/$CONTRACT_VERSION" + if (suffix.isNullOrBlank()) "" else " $suffix"

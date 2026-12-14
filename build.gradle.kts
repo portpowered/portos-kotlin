@@ -5,22 +5,30 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
 plugins {
-    kotlin("jvm") version "2.5.0"
-    kotlin("plugin.serialization") version "2.5.0"
+    // The newest compiler that still targets language version 2.0 (Kotlin 2.4 accepts 2.1 at the oldest, 2.5 accepts 2.2).
+    kotlin("jvm") version "2.3.21"
+    kotlin("plugin.serialization") version "2.3.21"
     id("com.vanniktech.maven.publish") version "0.37.0"
 }
 
 group = property("GROUP") as String
 version = property("VERSION_NAME") as String
 
+// The oldest Kotlin a consumer may use. The compiler above is newer; languageVersion/apiVersion, the stdlib and the
+// kotlinx libraries below are held at 2.0 so apps on Kotlin 2.0 or later (JVM and Android) can read the metadata.
+// consumer-check/ compiles against the published artifact with exactly this Kotlin (CI job "consumer").
+val minConsumerKotlin = "2.0.21"
+kotlin.coreLibrariesVersion = minConsumerKotlin
+
 dependencies {
     api("com.squareup.okhttp3:okhttp:4.12.1")
-    api("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
-    api("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
+    // The newest releases built with Kotlin 2.0 (serialization 1.8 and coroutines 1.10 moved to Kotlin 2.1).
+    api("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
+    api("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
 
     testImplementation(kotlin("test-junit"))
     testImplementation("com.squareup.okhttp3:mockwebserver:4.12.1")
-    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
 }
 
 java {
@@ -32,9 +40,11 @@ kotlin {
     explicitApi()
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_11)
-        // Kotlin 2.3 metadata, so apps on Kotlin 2.2 or later can use the library.
-        languageVersion.set(KotlinVersion.KOTLIN_2_3)
-        apiVersion.set(KotlinVersion.KOTLIN_2_3)
+        // Kotlin 2.0 language, API and metadata, so apps on Kotlin 2.0 or later can use the library.
+        languageVersion.set(KotlinVersion.KOTLIN_2_0)
+        apiVersion.set(KotlinVersion.KOTLIN_2_0)
+        // Kotlin 2.3 warns that language version 2.0 is deprecated; holding it is the point, so keep the build quiet.
+        freeCompilerArgs.add("-Xsuppress-version-warnings")
         // Compile against the JDK 11 API, so nothing newer (java.net.http excluded too) slips in.
         freeCompilerArgs.add("-Xjdk-release=11")
     }

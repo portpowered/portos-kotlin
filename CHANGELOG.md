@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.1
+
+### Fixed
+
+- Apps on Kotlin 2.0 to 2.3 can use the SDK. 0.1.0 depended on kotlin-stdlib 2.5.0, which older compilers reject with
+  "can read versions up to ...". The library now compiles with language and API version 2.0 (Kotlin 2.3.21 compiler)
+  and depends on kotlin-stdlib 2.0.21, kotlinx-serialization-json 1.7.3 and kotlinx-coroutines-core 1.9.0. Kotlin 2.0
+  is the minimum consumer version; CI compiles and runs an app on Kotlin 2.0.21 against the published artifact.
+
 ## 0.1.0
 
 First release, generated from `@portpowered/reference-data` 0.5.28.

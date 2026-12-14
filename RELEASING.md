@@ -30,7 +30,7 @@ A `vX.Y.Z` tag releases `com.portoperatingsystem:portos` to three places:
 3. Tag `main` and push the tag:
 
    ```sh
-   git tag v0.1.0 && git push origin v0.1.0
+   git tag v0.1.1 && git push origin v0.1.1
    ```
 
 4. **Release** (`.github/workflows/release.yml`) runs CI on the tag, checks that the tag is `v` + `VERSION_NAME`, and
@@ -43,10 +43,32 @@ A `vX.Y.Z` tag releases `com.portoperatingsystem:portos` to three places:
 5. Warm JitPack and check that it builds:
 
    ```sh
-   curl -s https://jitpack.io/api/builds/com.github.portpowered/portos-kotlin/v0.1.0
+   curl -s https://jitpack.io/api/builds/com.github.portpowered/portos-kotlin/v0.1.1
    ```
 
 Rollback is fix-forward. Maven Central versions are immutable, so publish a patch.
+
+## Minimum consumer Kotlin
+
+Apps on **Kotlin 2.0** or later must be able to use every release. A consumer compiler reads metadata up to one minor
+version newer than itself, and Gradle resolves the newest stdlib any dependency asks for, so `build.gradle.kts` holds:
+
+- `languageVersion` and `apiVersion` at 2.0, so the metadata is 2.0;
+- `coreLibrariesVersion` at 2.0.21, so the POM and module file ask for kotlin-stdlib 2.0.21;
+- kotlinx-serialization 1.7.3 and kotlinx-coroutines 1.9.0, the newest releases built with Kotlin 2.0;
+- the Kotlin compiler at 2.3.x, the newest line that still accepts language version 2.0 (2.4 accepts 2.1 at the
+  oldest, 2.5 accepts 2.2).
+
+CI's **consumer on Kotlin 2.0** job publishes to Maven Local and runs [`consumer-check/`](consumer-check), an app on
+Kotlin 2.0.21 with its own Gradle 8 wrapper. It fails if the artifact pulls a stdlib newer than 2.0.x, or if Kotlin 2.0
+cannot compile against it. Do not bump these to make a dependency update fit; raising the minimum is a breaking change
+that needs a minor version, a CHANGELOG entry, and new text in the README's Requirements and on the website.
+
+After a release, check the JitPack build the same way:
+
+```sh
+cd consumer-check && ./gradlew run -PportosRepo=https://jitpack.io -PportosCoordinates=com.github.portpowered:portos-kotlin:vX.Y.Z
+```
 
 ## One-time setup: Maven Central (owner)
 

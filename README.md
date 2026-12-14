@@ -18,7 +18,7 @@ From Maven Central:
 ```kotlin
 // build.gradle.kts
 dependencies {
-    implementation("com.portoperatingsystem:portos:0.1.0")
+    implementation("com.portoperatingsystem:portos:0.1.1")
 }
 ```
 
@@ -35,9 +35,18 @@ dependencyResolutionManagement {
 
 // build.gradle.kts
 dependencies {
-    implementation("com.github.portpowered:portos-kotlin:v0.1.0")
+    implementation("com.github.portpowered:portos-kotlin:v0.1.1")
 }
 ```
+
+### Requirements
+
+- **Kotlin 2.0 or later** in the consuming project (JVM or Android). The library is compiled with language and API
+  version 2.0 and depends on kotlin-stdlib 2.0.21, kotlinx-serialization 1.7.3 and kotlinx-coroutines 1.9.0, so it
+  never raises your stdlib or forces a newer compiler. Newer versions of those libraries in your app are fine.
+  CI checks this with [`consumer-check/`](consumer-check), an app on Kotlin 2.0.21.
+- **Java 11** or later, or **Android API 21** or later.
+- Version 0.1.0 needed Kotlin 2.4 or later; use 0.1.1 or later on older compilers.
 
 ## First call
 
@@ -407,6 +416,7 @@ Each capability interface is a generated object, with one builder per message it
 
 ```sh
 ./gradlew build                     # compile (Java 11 target), unit tests (MockWebServer, fake clock), examples
+./gradlew publishToMavenLocal && (cd consumer-check && ./gradlew run)   # an app on Kotlin 2.0.21 uses the artifact
 scripts/generate.sh                 # regenerate src/generated/ from contract.json (needs Go and bash)
 PORTOS_ACCESS_TOKEN=... ./gradlew test --tests '*LiveTest'   # live tests; skipped without a token
 PORTOS_TOKEN=... ./gradlew -q listEndpoints                  # examples/ListEndpoints.kt

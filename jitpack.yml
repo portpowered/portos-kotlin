@@ -1,0 +1,5 @@
+# JitPack builds a tag on first request: com.github.portpowered:portos-kotlin:<tag>.
+jdk:
+  - openjdk21
+install:
+  - ./gradlew publishToMavenLocal --no-daemon -x test
